@@ -32,6 +32,8 @@ function toggleFavoriteView(e) {
   });
 }
 
+let sortFormCounter = 0;
+
 Behaviour.specify("#fv-sortTabs", "favorite-view-sort-tabs", 0, (e) => {
   e.onclick = (event) => {
     event.preventDefault();
@@ -43,6 +45,15 @@ Behaviour.specify("#fv-sortTabs", "favorite-view-sort-tabs", 0, (e) => {
       title: title,
       okText: "Sort",
     });
+
+    // Recent Jenkins versions render the dialog OK button outside of the
+    // form, so its native submit no longer submits this form. Associate it
+    // explicitly so sorting keeps working on both old and new Jenkins versions.
+    form.id = "fv-sort-form-" + ++sortFormCounter;
+    const okButton = form.closest("dialog")?.querySelector("[data-id='ok']");
+    if (okButton && okButton.form !== form) {
+      okButton.setAttribute("form", form.id);
+    }
   }
 });
 
